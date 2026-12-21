@@ -66,3 +66,8 @@ Integrado con el componente común del DS (`src/cmo-ds/cmo-extractor-panel.js` +
 - Confirmar / corregir / rechazar / deshacer / limpiar; icono + texto de estado (✔ ⚠ ✖ ○, sin porcentajes); evidencia con la expresión localizada; «Pregunta sugerida» por variable no firme; entrevista farmacéutica sugerida (reglas locales); análisis de incertidumbre con el algoritmo ORIGINAL (si no es fiable, lo dice).
 - Nunca sobrescribe un dato manual sin confirmación explícita; la confirmación en bloque solo incorpora propuestas explícitas ya revisadas; manuales y derivadas nunca son confirmables en bloque.
 - El texto pegado se borra al analizar y no se guarda; el contenido dinámico se escapa. **[PENDIENTE]** evaluación de usabilidad con farmacéuticos.
+
+## Servicio remoto de extracción (auditoría de diciembre de 2026)
+- Hallazgo (objetivo): `assets/modules/clinical-extraction-service.js` ya no es importado por ninguna pieza de la aplicación desde la integración del panel común; el `extractionEndpointUrl` está vacío por defecto. La ruta remota es, por tanto, **código heredado inalcanzable** desde la interfaz actual.
+- Prueba de regresión añadida (`tests/privacidad-red.test.js`): ninguna pieza importa el servicio, el código propio no usa fetch/XHR/sendBeacon/WebSocket/EventSource y el endpoint está vacío en `index.html`.
+- No se ha modificado ni eliminado el módulo ni la documentación de privacidad/política de IA del repositorio: retirarlo o rehabilitarlo es una decisión de política. `[PENDIENTE: decisión del responsable]`
