@@ -17,7 +17,7 @@ identificador real.
   es exclusivamente local (la ruta remota opcional se retiró en diciembre
   de 2026). `[PENDIENTE: revisión del autor]`
 - **Los fragmentos de evidencia textual** que justifican cada hallazgo de
-  IA (citas literales del texto pegado) tampoco se guardan de forma
+  la extracción (citas literales del texto pegado) tampoco se guardan de forma
   persistente: existen solo en memoria durante la sesión y no se incluyen
   al guardar un caso.
 - **El guardado opcional de casos** ("Guardar caso" en el informe final)
@@ -36,10 +36,10 @@ No requiere recargar la página. Los casos previamente guardados con
 "Guardar caso" no se ven afectados por este botón (son datos estructurados
 independientes; elimínelos manualmente desde "Cargar caso" si lo desea).
 
-## Uso de IA
+## Extracción asistida
 
-Ver `AI_POLICY.md` para el detalle de qué hace y qué no hace la extracción
-automática, y cómo se transmite (o no) la información a un proveedor de IA.
+Ver `AI_POLICY.md`: la extracción es local, por reglas, sin modelos de lenguaje
+ni envío de información a ningún proveedor. `[PENDIENTE: revisión del autor]`
 
 ## Responsabilidad profesional
 
