@@ -3,7 +3,7 @@
 > **Aviso.** Banco **sintético** redactado por el equipo de desarrollo (36 casos ficticios; ninguna historia real). Mide la mecánica del extractor, **no** su validez clínica. La validación clínica con casos reales desidentificados está **[PENDIENTE: protocolo y revisión por farmacéutico y especialistas implicados]**.
 
 ## Alcance y garantías
-- Se añade `assets/extractor/adapter.js` (28 variables puntuadas + edad y tipo de EI como contexto, declarativo) sobre el núcleo común DS 0.4.0 (`assets/cmo-ds/`).
+- Se añade `assets/extractor/adapter.js` (30 variables del modelo, 28 de ellas con reglas de extracción y 2 —`comorbilidades_2mas`, `multidisciplinariedad`— solo derivables, más edad y tipo de EI como contexto: 32 en total; declarativo) sobre el núcleo común DS 0.4.0 (`assets/cmo-ds/`).
 - **No se modifican** `config.js` (pesos y automatismos), `cmo-engine.js` (cortes 31/18, prioridad 1 automática por embarazo o deseo gestacional), `needs-mapper.js`, `interventions-catalog.js` ni `heuristic-extraction.js` (extractor anterior, conservado como línea base): siguen fijados por hash (`tests/fixtures/clinical-files.sha256.json`).
 - Toda extracción es una **propuesta pendiente de validación profesional**; solo lo verde con evidencia explícita es confirmable en bloque. Derivadas y manuales nunca son verdes.
 - Local, sin red ni almacenamiento persistente; la fecha de referencia se pasa como parámetro.
