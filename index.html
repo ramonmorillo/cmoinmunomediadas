@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/styles.css" />
   <link rel="stylesheet" href="assets/cmo-visual.css" />
   <link rel="stylesheet" href="assets/cmo-ds/cmo-flow.css" />
+  <link rel="stylesheet" href="assets/cmo-ds/cmo-extractor-panel.css" />
   <script type="application/json" id="cmo-app-meta">
   {
     "schema": "cmo-app-meta/1",
@@ -27,7 +28,7 @@
     "model": "Basado en el modelo CMO: Capacidad, Motivación y Oportunidad. Las adaptaciones del modelo CMO son propiedad de la Sociedad Española de Farmacia Hospitalaria (SEFH).",
     "website": "https://ramonmorillo.es",
     "copyright": null,
-    "designSystem": "0.3.0"
+    "designSystem": "0.4.0"
   }
   </script>
   <script type="module" src="assets/cmo-ds/cmo-author-signature.js"></script>
@@ -43,19 +44,6 @@
   </div>
   <div id="modal-layer"></div>
 
-  <!--
-    Extracción por IA real (opcional): defina aquí la URL de un backend
-    propio (función serverless) que reciba { clinicalText, variables,
-    instructions } y devuelva { results: [...] }. Sin esta configuración la
-    aplicación funciona en modo demostración (heurística local, sin IA real)
-    y la estratificación manual sigue estando siempre disponible.
-    Ver AI_POLICY.md y ARCHITECTURE.md.
-
-    window.CMO_APP_CONFIG = { extractionEndpointUrl: 'https://mi-backend.ejemplo.org/extraer' };
-  -->
-  <script>
-    window.CMO_APP_CONFIG = window.CMO_APP_CONFIG || {};
-  </script>
   <script type="module" src="assets/app.js"></script>
 </body>
 </html>

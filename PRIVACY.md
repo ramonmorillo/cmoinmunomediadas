@@ -13,11 +13,11 @@ identificador real.
 
 - **El texto de la historia clínica pegado en el paso 2 no se almacena.**
   Vive únicamente en la memoria del navegador durante la sesión activa. No
-  se escribe en `localStorage`, no se envía a ningún sitio salvo, si usted
-  configura un `extractionEndpointUrl` propio, al endpoint de extracción que
-  usted mismo haya desplegado (bajo su responsabilidad y la de su centro).
+  se escribe en `localStorage` y no se envía a ningún sitio: la extracción
+  es exclusivamente local (la ruta remota opcional se retiró en diciembre
+  de 2026). `[PENDIENTE: revisión del autor]`
 - **Los fragmentos de evidencia textual** que justifican cada hallazgo de
-  IA (citas literales del texto pegado) tampoco se guardan de forma
+  la extracción (citas literales del texto pegado) tampoco se guardan de forma
   persistente: existen solo en memoria durante la sesión y no se incluyen
   al guardar un caso.
 - **El guardado opcional de casos** ("Guardar caso" en el informe final)
@@ -26,8 +26,7 @@ identificador real.
   seleccionadas. Nunca se guarda el texto narrativo de la historia clínica
   ni las citas de evidencia. Puede eliminar cualquier caso guardado desde
   "Cargar caso".
-- Nada se envía a servidores de Anthropic ni de ningún otro proveedor de IA
-  salvo que usted configure explícitamente un endpoint propio.
+- Nada se envía a servidores de Anthropic ni de ningún otro proveedor de IA.
 
 ## Botón "Nueva estratificación"
 
@@ -37,10 +36,10 @@ No requiere recargar la página. Los casos previamente guardados con
 "Guardar caso" no se ven afectados por este botón (son datos estructurados
 independientes; elimínelos manualmente desde "Cargar caso" si lo desea).
 
-## Uso de IA
+## Extracción asistida
 
-Ver `AI_POLICY.md` para el detalle de qué hace y qué no hace la extracción
-automática, y cómo se transmite (o no) la información a un proveedor de IA.
+Ver `AI_POLICY.md`: la extracción es local, por reglas, sin modelos de lenguaje
+ni envío de información a ningún proveedor. `[PENDIENTE: revisión del autor]`
 
 ## Responsabilidad profesional
 

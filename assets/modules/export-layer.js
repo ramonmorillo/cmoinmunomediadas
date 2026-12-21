@@ -4,13 +4,14 @@
 // diagnósticos ni conclusiones no sustentadas por las variables confirmadas.
 
 import { BLOCKS, DISEASE_TYPES, getFieldDefinition } from './config.js';
-import { getConfirmedClinicalValues, completionStats, buildValidationLog } from './data-layer.js';
+import { getConfirmedClinicalValues, completionStats } from './data-layer.js';
 import { CATEGORY_LABELS } from './interventions-catalog.js';
 
 const DIMENSION_LABELS = { capacidad: 'Capacidad', motivacion: 'Motivación', oportunidad: 'Oportunidad' };
+const ORIGIN_KEYS = ['ai_confirmed', 'ai_modified', 'manual', 'unknown'];
 const ORIGIN_LABELS = {
-  ai_confirmed: 'IA (confirmada sin cambios)',
-  ai_modified: 'IA (corregida por el farmacéutico)',
+  ai_confirmed: 'Extracción (confirmada sin cambios)',
+  ai_modified: 'Extracción (corregida por el farmacéutico)',
   manual: 'Entrada manual',
   unknown: 'Desconocida / no disponible'
 };
@@ -57,49 +58,41 @@ export function buildExecutiveSummary(state, ev) {
 
 // ---- Informe de extracción IA (sección 18) ----
 export function buildExtractionReport(state) {
-  const log = buildValidationLog(state);
+  // Trazabilidad por origen de cada variable confirmada. La extracción es
+  // local y por reglas (sin IA ni servicios externos); este informe no incluye
+  // el texto clínico ni las evidencias (ver PRIVACY.md).
+  const rows = [];
+  const collect = (bucket, isContext) => {
+    Object.entries(bucket || {}).forEach(([id, v]) => {
+      if (!v || !v.confirmed) return;
+      const field = getFieldDefinition(id);
+      const origin = v.value === null || v.value === undefined || v.value === '' ? 'unknown' : ORIGIN_KEYS.includes(v.origin) ? v.origin : 'manual';
+      rows.push({ id, isContext, label: field ? field.label : id, value: v.value, origin });
+    });
+  };
+  collect(state.variables, false);
+  collect(state.contextVariables, true);
+
   const lines = [];
-  lines.push('INFORME DE EXTRACCIÓN AUTOMÁTICA — TRAZABILIDAD');
+  lines.push('INFORME DE EXTRACCIÓN ASISTIDA — TRAZABILIDAD');
   lines.push('');
-  if (!state.lastExtraction) {
-    lines.push('No se ha ejecutado ninguna extracción automática en esta sesión (estratificación manual).');
-    return lines.join('\n');
-  }
-  lines.push(`Modo de extracción: ${state.lastExtraction.mode === 'ai' ? 'IA real (endpoint configurado)' : state.lastExtraction.mode === 'demo' ? 'Modo demostración (heurística local, no es IA real)' : 'Error / no disponible'}`);
-  lines.push(`Fecha/hora: ${state.lastExtraction.generatedAt}`);
+  lines.push('Método: extracción local por reglas en el navegador (sin IA generativa ni servicios externos). Toda propuesta requiere confirmación del farmacéutico.');
+  if (state.context && state.context.fechaEvaluacion) lines.push(`Fecha de evaluación: ${state.context.fechaEvaluacion}`);
   lines.push('');
-
   const byOrigin = { ai_confirmed: [], ai_modified: [], manual: [], unknown: [] };
-  log.forEach((row) => {
-    const field = getFieldDefinition(row.variable);
-    const label = field ? field.label : row.variable;
-    const bucket =
-      row.finalValue === null
-        ? 'unknown'
-        : row.modifiedByPharmacist
-        ? 'ai_modified'
-        : row.aiStatus === 'found' && row.matched
-        ? 'ai_confirmed'
-        : 'manual';
-    byOrigin[bucket].push({ ...row, label });
-  });
-
-  lines.push(`Variables encontradas automáticamente y confirmadas sin cambios: ${byOrigin.ai_confirmed.length}`);
-  lines.push(`Variables propuestas por IA y corregidas por el farmacéutico: ${byOrigin.ai_modified.length}`);
+  rows.forEach((r) => byOrigin[r.origin].push(r));
+  if (!byOrigin.ai_confirmed.length && !byOrigin.ai_modified.length) {
+    lines.push('No se ha incorporado ninguna propuesta de la extracción asistida en esta sesión (estratificación manual).');
+  }
+  lines.push(`Propuestas de la extracción confirmadas sin cambios: ${byOrigin.ai_confirmed.length}`);
+  lines.push(`Propuestas de la extracción corregidas por el farmacéutico: ${byOrigin.ai_modified.length}`);
   lines.push(`Variables introducidas/confirmadas manualmente: ${byOrigin.manual.length}`);
-  lines.push(`Variables sin determinar: ${byOrigin.unknown.length}`);
-  lines.push('');
-  lines.push('Detalle:');
-  log.forEach((row) => {
-    const field = getFieldDefinition(row.variable);
-    const label = field ? field.label : row.variable;
-    lines.push(
-      `  · ${label} — IA: ${row.aiValue ?? '(sin propuesta)'} [${row.aiStatus || '—'}, confianza ${
-        row.aiConfidence !== null && row.aiConfidence !== undefined ? Math.round(row.aiConfidence * 100) + '%' : '—'
-      }] → Final: ${row.finalValue ?? '(no determinado)'} ${row.modifiedByPharmacist ? '(corregida)' : ''}`
-    );
-  });
-
+  lines.push(`Variables marcadas como sin determinar: ${byOrigin.unknown.length}`);
+  if (rows.length) {
+    lines.push('');
+    lines.push('Detalle:');
+    rows.forEach((r) => lines.push(`  · ${r.label} → ${r.value ?? '(no determinado)'} [${ORIGIN_LABELS[r.origin]}]`));
+  }
   return lines.join('\n');
 }
 

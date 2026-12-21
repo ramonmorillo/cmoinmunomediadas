@@ -1,5 +1,11 @@
 # Changelog
 
+## Sin publicar — diciembre de 2026
+- `AI_POLICY.md` reescrito para reflejar la extracción local por reglas, los cuatro estados del panel común y la confirmación humana; `PRIVACY.md` ajustado. Pendiente de revisión del autor. Sin cambios en el modelo, las puntuaciones ni los niveles.
+- Retirado código sin uso tras el panel común: `buildValidationLog` y `applyExtractionResult` (`data-layer.js`). Sin cambios en el modelo, las puntuaciones ni los niveles.
+- Corregido el informe de extracción (trazabilidad): con el panel común nunca se rellenaba `lastExtraction` y siempre decía «estratificación manual»; ahora se basa en el origen de cada variable confirmada (sin confianza ni referencia a «IA real»; no incluye texto clínico ni evidencias). Tests nuevos en `tests/informe-extraccion.test.js`. Sin cambios en el modelo, las puntuaciones ni los niveles.
+- Retirado el paso «Revisión de variables» (sin función desde la integración del panel común de extracción): el flujo pasa de 7 a 6 pasos (Nueva estratificación, Historia clínica, Completar información, Resultado, Plan de intervenciones, Informe final). La revisión de las propuestas se hace en el paso «Historia clínica». Sin cambios en el modelo, las puntuaciones ni los niveles.
+
 ## v1.2.0 — 2026-11-11 — Flujo común CMO (CMO Design System 0.3.0)
 
 Sin cambios en el modelo clínico: `config.js`, `cmo-engine.js`, `needs-mapper.js`, `interventions-catalog.js` y `heuristic-extraction.js` intactos (huella SHA-256 en `tests/fixtures/clinical-files.sha256.json`). Publicación: `APP_VERSION` «v1.1.0 · Octubre 2026» → «v1.2.0 · Noviembre 2026» y `cmo-app-meta` 1.1.0 → 1.2.0; `releaseDate: "2026-11-11"`.

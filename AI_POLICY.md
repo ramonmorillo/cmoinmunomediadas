@@ -1,82 +1,74 @@
-# Política de uso de inteligencia artificial
+# Política de uso de la extracción asistida
+
+> Versión de diciembre de 2026. `[PENDIENTE: revisión del autor; texto legal (RGPD/LOPDGDD, producto sanitario) y cabecera de versión]`
 
 ## Principio fundamental
 
-La IA **no realiza la estratificación**. La IA puede leer el texto de la
-historia clínica pegado por el farmacéutico y **sugerir** qué variables
-parecen presentes, señalar información contradictoria e identificar datos
-ausentes. Nada de lo que propone la IA se usa en el cálculo hasta que el
-farmacéutico lo confirma explícitamente.
+La herramienta **no realiza la estratificación de forma automática**. La
+extracción asistida lee el texto de la historia clínica pegado por el
+farmacéutico y **propone** valores para algunas variables, con la evidencia
+textual literal que los justifica. Nada de lo propuesto interviene en el
+cálculo hasta que el farmacéutico lo confirma explícitamente. El motor de
+estratificación (`assets/modules/cmo-engine.js`) no ha sido modificado y solo
+lee variables confirmadas.
 
-En todo momento la aplicación distingue entre **dato extraído por IA** y
-**dato clínico confirmado por el profesional**. La puntuación de
-estratificación (`assets/modules/cmo-engine.js`) solo lee variables
-confirmadas.
+## Cómo funciona (diciembre de 2026)
+
+- **Extracción 100 % local en el navegador**, mediante reglas deterministas y
+  auditables (`assets/extractor/` y panel común del CMO Design System). No se
+  usan modelos de lenguaje ni servicios externos, no hay claves de API y el
+  texto no sale del dispositivo. El módulo remoto de extracción y la opción
+  `extractionEndpointUrl` se han eliminado.
+- El resultado de cada variable se muestra con uno de cuatro estados,
+  siempre con icono y texto (no solo color):
+  - ✔ **Verde** — propuesta explícita, atribuible al paciente y sin conflicto.
+  - ⚠ **Ámbar** — propuesta que requiere revisión (por ejemplo, ambigua,
+    derivada de otros datos o con negación sin valor firme).
+  - ✖ **Rojo** — información contradictoria o incompatible entre menciones
+    del propio texto.
+  - ○ **Gris** — sin información, mención no atribuible al paciente, o
+    variable que solo puede completarse manualmente.
+- No se muestran porcentajes de confianza: el estado es cualitativo y se
+  acompaña del motivo.
 
 ## Regla anti-alucinaciones
 
-La ausencia de información en el texto **no equivale a una respuesta
-negativa**. Si la historia clínica no menciona algo, el estado de esa
-variable es "No encontrada" (`not_found`), nunca "No". La aplicación nunca
-completa silenciosamente un dato no presente en el texto.
-
-Cada resultado de extracción usa uno de estos cuatro estados:
-
-- **found** — mención clara y explícita.
-- **uncertain** — mención ambigua, incompleta o con lenguaje dubitativo.
-- **not_found** — no hay ninguna mención relacionada.
-- **contradictory** — hay menciones que se contradicen entre sí.
-
-Y siempre incluye: `value`, `confidence` (0-1), `evidence` (fragmento
-textual literal), `reasoning_summary` (explicación breve y verificable) y
-`needs_human_confirmation: true`.
-
-## Arquitectura (sin claves de API en el frontend)
-
-`assets/modules/clinical-extraction-service.js` es la única capa que
-gestiona la extracción. Nunca contiene ni transmite una clave de proveedor
-de IA. Su comportamiento:
-
-1. Si `window.CMO_APP_CONFIG.extractionEndpointUrl` está configurado, envía
-   el texto clínico y la definición de las variables (`config.js`) a ese
-   endpoint mediante `POST` y espera de vuelta un array de resultados con la
-   forma descrita arriba. Ese endpoint debe ser una función/backend propio
-   del hospital que reenvíe la petición al proveedor de IA que decida, con
-   su clave del lado servidor. Esta aplicación no sabe ni necesita saber qué
-   proveedor es: puede cambiarse sin tocar la lógica clínica ni la interfaz.
-2. Si no hay endpoint configurado, la aplicación funciona en **modo
-   demostración**: una búsqueda heurística de palabras clave totalmente
-   local (`assets/modules/heuristic-extraction.js`), determinista y
-   auditable. **No es un modelo de lenguaje** y se etiqueta siempre como
-   "Modo demostración" en la interfaz — nunca se presenta como si fuera un
-   resultado de IA real.
-3. Si la petición al endpoint falla (red, error del servidor, formato
-   inesperado), se muestra: *"No ha sido posible realizar la extracción
-   automática. Puede continuar la estratificación manualmente."* La
-   herramienta nunca se bloquea: la estratificación manual completa está
-   siempre disponible, con o sin IA.
+La ausencia de información **no equivale a una respuesta negativa**. Si el
+texto no menciona una variable, queda como «sin información» y requiere
+decisión del profesional. Una negación solo genera un «No» firme cuando la
+regla de la variable así lo define; en caso contrario se propone para revisión.
+La aplicación no completa en silencio ningún dato.
 
 ## Confirmación humana obligatoria
 
-Tras la extracción, el farmacéutico revisa cada variable agrupada por nivel
-de confianza (alta / dudosa / no encontrada / contradictoria), puede ver la
-evidencia textual que justifica cada propuesta, y debe **aceptar, corregir o
-marcar como desconocida** cada una. No existe ningún botón que confirme en
-bloque información dudosa, incompleta o contradictoria — el "Confirmar
-seleccionadas" solo opera sobre el grupo de alta confianza, y siempre de
-forma explícita.
+El farmacéutico puede, para cada variable: **confirmar, corregir, rechazar,
+localizar la evidencia en el texto y deshacer**. Un dato ya registrado en el
+formulario nunca se sustituye sin confirmación explícita (ventana «Sustituir dato»). La confirmación en bloque está limitada a
+propuestas explícitas (verdes) sin modificar y sin conflicto, exige marcar que
+se ha revisado la evidencia y nunca incorpora propuestas dudosas,
+contradictorias, no atribuibles ni manuales.
 
-## Validación futura
+## Trazabilidad
 
-`assets/modules/data-layer.js` (`buildValidationLog`) registra, por
-variable, el valor propuesto por la IA, su confianza, el valor finalmente
-confirmado, si coinciden y si fue corregido por el farmacéutico. Esto
-permite en el futuro evaluar la precisión real de la extracción automática
-sin necesitar base de datos por ahora (ver `ARCHITECTURE.md`).
+Cada variable confirmada conserva su **origen**: extracción confirmada sin
+cambios (`ai_confirmed`), corregida por el farmacéutico (`ai_modified`) o
+manual (`manual`). El informe de extracción refleja ese origen (corregido en diciembre de 2026).
+
+## Privacidad
+
+Ver `PRIVACY.md`. El texto clínico y las evidencias viven solo en memoria
+durante la sesión; no se guardan en el almacenamiento del navegador ni se
+envían (comprobado por pruebas automáticas de red y almacenamiento).
+
+## Validación
+
+Las pruebas realizadas son **sintéticas** (banco de casos con separación
+desarrollo/evaluación, `docs/EVALUACION_EXTRACTOR.md`) y **no constituyen
+validación clínica**. La validación con textos reales anonimizados requiere un
+protocolo aprobado. `[PENDIENTE]`
 
 ## Limitaciones
 
-Esta es una herramienta de apoyo a la decisión. No constituye un dispositivo
-médico certificado, no emite diagnósticos y no sustituye el juicio clínico
-del farmacéutico. El profesional es responsable de la estratificación final
-y del plan de atención farmacéutica.
+Herramienta de apoyo a la decisión. No es un producto sanitario certificado,
+no emite diagnósticos y no sustituye el juicio clínico. El profesional es
+responsable de la estratificación final y del plan de atención farmacéutica.
