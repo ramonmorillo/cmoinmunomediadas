@@ -5,12 +5,12 @@ el **plan de atención farmacéutica** en pacientes con enfermedades
 inflamatorias inmunomediadas (dermatológicas, músculo-esqueléticas y
 gastro-intestinales), en el ámbito de la Farmacia Hospitalaria.
 
-Cubre el proceso completo: **historia clínica → extracción automática (IA
-opcional) → validación por el farmacéutico → completado manual → cálculo
+Cubre el proceso completo: **historia clínica → extracción asistida local
+(por reglas) → validación por el farmacéutico → completado manual → cálculo
 de estratificación → necesidades → intervenciones → informe final.**
 
-La IA nunca decide la estratificación por sí sola: solo sugiere, con
-evidencia y estados de confianza explícitos. El farmacéutico confirma,
+La extracción asistida nunca decide la estratificación por sí sola: solo propone, con
+evidencia y un estado cualitativo (verde, ámbar, rojo o gris), sin modelos de lenguaje. El farmacéutico confirma,
 corrige o descarta cada variable. La puntuación se calcula exclusivamente a
 partir de variables confirmadas. Ver `AI_POLICY.md`.
 
@@ -64,8 +64,8 @@ assets/
 - `ARCHITECTURE.md` — arquitectura de módulos y flujo de datos.
 - `CLINICAL_MODEL.md` — modelo clínico completo (variables, pesos,
   umbrales, reglas especiales).
-- `AI_POLICY.md` — qué hace y qué no hace la IA, y cómo se garantiza que no
-  alucina información ausente.
+- `AI_POLICY.md` — qué hace y qué no hace la extracción asistida, y cómo se
+  garantiza que no completa información ausente.
 - `PRIVACY.md` — qué se almacena, qué no, y por qué.
 - `CHANGELOG.md` — historial de versiones.
 
