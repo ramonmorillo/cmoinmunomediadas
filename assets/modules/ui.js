@@ -12,11 +12,10 @@ import { INTERVENTION_STATUSES, MIN_JUSTIFICATION, interventionStatus } from './
 export const STEPS = [
   { id: 1, label: 'Nueva estratificación' },
   { id: 2, label: 'Historia clínica' },
-  { id: 3, label: 'Revisión de variables' },
-  { id: 4, label: 'Completar información' },
-  { id: 5, label: 'Resultado' },
-  { id: 6, label: 'Plan de intervenciones' },
-  { id: 7, label: 'Informe final' }
+  { id: 3, label: 'Completar información' },
+  { id: 4, label: 'Resultado' },
+  { id: 5, label: 'Plan de intervenciones' },
+  { id: 6, label: 'Informe final' }
 ];
 
 function esc(str) {
@@ -135,14 +134,6 @@ function renderExtractionStatus(extraction) {
   return '';
 }
 
-// ---------------------------------------------------------------- Paso 3 --
-const STATUS_LABELS = {
-  found: 'Alta confianza',
-  uncertain: 'Dudosa / incompleta',
-  not_found: 'No encontrada',
-  contradictory: 'Contradictoria'
-};
-
 function fieldOptionsSelect(field, currentValue, dataAttrs) {
   return `<select ${dataAttrs}>
     <option value="">— Sin determinar —</option>
@@ -150,81 +141,8 @@ function fieldOptionsSelect(field, currentValue, dataAttrs) {
   </select>`;
 }
 
-function renderReviewRow(field, varState, isContext, allowBulk) {
-  const status = varState.aiStatus || 'not_found';
-  const confidencePct = varState.aiConfidence !== null && varState.aiConfidence !== undefined ? Math.round(varState.aiConfidence * 100) : null;
-  const evidenceId = `evid-${isContext ? 'ctx-' : ''}${field.id}`;
-  const isSelect = field.type !== 'text' && field.type !== 'textarea' && field.type !== 'number';
-  const valueControl = isSelect
-    ? fieldOptionsSelect(field, varState.value, `data-review-value data-field="${field.id}" data-is-context="${isContext}" aria-label="${esc(field.label)}"`)
-    : `<input type="${field.type === 'number' ? 'number' : 'text'}" data-review-value data-field="${field.id}" data-is-context="${isContext}" aria-label="${esc(field.label)}" value="${esc(varState.value)}"/>`;
-
-  return `<div class="review-row ${varState.confirmed ? 'review-row--confirmed' : ''}" data-review-row="${field.id}">
-    <div class="review-row__main">
-      <div class="review-row__label">
-        <span class="badge badge--${status}">${STATUS_LABELS[status] || status}</span>
-        <strong>${esc(field.label)}</strong>
-        ${confidencePct !== null ? `<span class="muted">confianza ${confidencePct}%</span>` : ''}
-      </div>
-      <div class="review-row__value">${valueControl}</div>
-    </div>
-    ${varState.aiEvidence ? `
-      <details class="review-row__evidence">
-        <summary>Ver evidencia</summary>
-        <blockquote id="${evidenceId}">${esc(varState.aiEvidence)}</blockquote>
-        ${varState.aiReasoning ? `<p class="muted">${esc(varState.aiReasoning)}</p>` : ''}
-      </details>` : varState.aiReasoning ? `<p class="muted review-row__reasoning">${esc(varState.aiReasoning)}</p>` : ''}
-    <div class="review-row__actions">
-      ${allowBulk ? `<label class="checkbox-inline"><input type="checkbox" data-bulk-select data-field="${field.id}" data-is-context="${isContext}"/> Incluir en confirmación</label>` : ''}
-      <button type="button" class="btn btn--sm btn--primary" data-action="confirm-field" data-field="${field.id}" data-is-context="${isContext}">Aceptar</button>
-      <button type="button" class="btn btn--sm btn--ghost" data-action="unknown-field" data-field="${field.id}" data-is-context="${isContext}">Marcar desconocida</button>
-    </div>
-  </div>`;
-}
-
+// ---------------------------------------------------------------- Paso 3 --
 export function renderStep3(state) {
-  const clinicalFields = scoredFieldsForDiseaseType(state.context.tipoEI);
-  const contextFields = CONTEXT_FIELDS.filter((f) => f.extractable);
-
-  const allRows = [
-    ...contextFields.map((f) => ({ field: f, varState: state.contextVariables[f.id] || {}, isContext: true })),
-    ...clinicalFields.map((f) => ({ field: f, varState: state.variables[f.id] || {}, isContext: false }))
-  ];
-
-  const groups = {
-    found: allRows.filter((r) => (r.varState.aiStatus || 'not_found') === 'found'),
-    uncertain: allRows.filter((r) => (r.varState.aiStatus || 'not_found') === 'uncertain'),
-    contradictory: allRows.filter((r) => (r.varState.aiStatus || 'not_found') === 'contradictory'),
-    not_found: allRows.filter((r) => (r.varState.aiStatus || 'not_found') === 'not_found')
-  };
-
-  const section = (key, title, allowBulk) => {
-    if (groups[key].length === 0) return '';
-    return `<section class="card" data-review-group="${key}">
-      <div class="card__header">
-        <h3>${title} <span class="muted">(${groups[key].length})</span></h3>
-        ${allowBulk ? `<div class="btn-group"><button type="button" class="btn btn--sm btn--ghost" data-action="bulk-select-all">Marcar todas</button><button type="button" class="btn btn--sm btn--secondary" data-action="bulk-confirm" data-group="${key}">Confirmar seleccionadas</button></div>` : ''}
-      </div>
-      ${groups[key].map((r) => renderReviewRow(r.field, r.varState, r.isContext, allowBulk)).join('')}
-    </section>`;
-  };
-
-  return `
-  <section class="card card--muted">
-    <p>Revisa cada variable identificada. La extracción automática solo <strong>sugiere</strong>: ninguna variable dudosa se da por confirmada automáticamente. Corrige el valor si es necesario antes de aceptar.</p>
-  </section>
-  ${section('found', 'Información encontrada con alta confianza', true)}
-  ${section('uncertain', 'Información dudosa o incompleta', false)}
-  ${section('contradictory', 'Información contradictoria', false)}
-  ${section('not_found', 'Información no encontrada', false)}
-  <div class="step-actions step-actions--split">
-    <button type="button" class="btn btn--ghost" data-action="go-step-2">← Volver</button>
-    <button type="button" class="btn btn--primary" data-action="go-step-4">Continuar a completar información →</button>
-  </div>`;
-}
-
-// ---------------------------------------------------------------- Paso 4 --
-export function renderStep4(state) {
   const stats = completionStats(state);
   const clinicalFields = scoredFieldsForDiseaseType(state.context.tipoEI);
   const pending = clinicalFields.filter((f) => !(state.variables[f.id] && state.variables[f.id].confirmed));
@@ -264,12 +182,12 @@ export function renderStep4(state) {
 
   <div class="step-actions step-actions--split">
     <button type="button" class="btn btn--ghost" data-action="go-step-2">← Volver</button>
-    <button type="button" class="btn btn--primary" data-action="calculate-and-go-5">Calcular estratificación →</button>
+    <button type="button" class="btn btn--primary" data-action="calculate-and-go-4">Calcular estratificación →</button>
   </div>`;
 }
 
-// ---------------------------------------------------------------- Paso 5 --
-export function renderStep5(state, ev) {
+// ---------------------------------------------------------------- Paso 4 --
+export function renderStep4(state, ev) {
   const s = state.stratification;
   if (!s) return '<p>No hay resultado calculado todavía.</p>';
   const levelClass = `level-${ev.finalLevel}`;
@@ -288,7 +206,7 @@ export function renderStep5(state, ev) {
     <h3>Resultado provisional</h3>
     <p>${ev.pending.length ? `Hay <strong>${ev.pending.length}</strong> variable(s) sin confirmar` : 'La edad no es válida o falta'}${ev.pending.length && ev.ageMissing ? ' y falta la edad' : ''}. Una variable sin confirmar <strong>no se interpreta como «No»</strong>: no puntúa. Si todas resultaran positivas, la puntuación podría llegar a <strong>${ev.upper.total} puntos</strong> (${esc(ev.upper.levelLabel)}); es una cota orientativa que no valora la compatibilidad clínica entre variables.</p>
     ${ev.pending.length ? `<details><summary>Variables pendientes (${ev.pending.length})</summary><ul class="factor-list">${ev.pending.map((f) => `<li>${esc(f.label)}</li>`).join('')}</ul></details>` : ''}
-    <button type="button" class="btn btn--sm btn--secondary" data-action="go-step-4">Completar información</button>
+    <button type="button" class="btn btn--sm btn--secondary" data-action="go-step-3">Completar información</button>
   </section>` : ''}
 
   <section class="card">
@@ -337,12 +255,12 @@ export function renderStep5(state, ev) {
   </section>
 
   <div class="step-actions step-actions--split">
-    <button type="button" class="btn btn--ghost" data-action="go-step-4">← Volver</button>
-    <button type="button" class="btn btn--primary" data-action="go-step-6">Continuar a plan de intervenciones →</button>
+    <button type="button" class="btn btn--ghost" data-action="go-step-3">← Volver</button>
+    <button type="button" class="btn btn--primary" data-action="go-step-5">Continuar a plan de intervenciones →</button>
   </div>`;
 }
 
-// ---------------------------------------------------------------- Paso 6 --
+// ---------------------------------------------------------------- Paso 5 --
 function renderNeedsBlock(state) {
   const needs = state.needs;
   if (!needs) return '';
@@ -380,7 +298,7 @@ function renderInterventionCard(intervention, state) {
   </div>`;
 }
 
-export function renderStep6(state) {
+export function renderStep5(state) {
   const categories = ['seguimiento', 'educacion', 'coordinacion'];
   return `
   ${renderNeedsBlock(state)}
@@ -417,8 +335,8 @@ export function renderStep6(state) {
   </section>
 
   <div class="step-actions step-actions--split">
-    <button type="button" class="btn btn--ghost" data-action="go-step-5">← Volver</button>
-    <button type="button" class="btn btn--primary" data-action="go-step-7">Generar informe final →</button>
+    <button type="button" class="btn btn--ghost" data-action="go-step-4">← Volver</button>
+    <button type="button" class="btn btn--primary" data-action="go-step-6">Generar informe final →</button>
   </div>`;
 }
 
@@ -458,8 +376,8 @@ function renderSelectedInterventionForm(iv) {
   </div>`;
 }
 
-// ---------------------------------------------------------------- Paso 7 --
-export function renderStep7(state, { executiveSummary, clinicalReport, extractionReport, provisional }) {
+// ---------------------------------------------------------------- Paso 6 --
+export function renderStep6(state, { executiveSummary, clinicalReport, extractionReport, provisional }) {
   return `
   <section class="card card--muted">
     <h3>Resumen para el farmacéutico</h3>
@@ -516,7 +434,7 @@ export function renderStep7(state, { executiveSummary, clinicalReport, extractio
   </section>
 
   <div class="step-actions step-actions--split">
-    <button type="button" class="btn btn--ghost" data-action="go-step-6">← Volver</button>
+    <button type="button" class="btn btn--ghost" data-action="go-step-5">← Volver</button>
     <button type="button" class="btn btn--danger-outline" data-action="open-reset">Nueva estratificación</button>
   </div>`;
 }

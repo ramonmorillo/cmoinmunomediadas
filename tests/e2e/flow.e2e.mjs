@@ -64,6 +64,8 @@ test('validación del paso 1: edad no válida y DNI se rechazan con aviso (sin a
   await page.fill('#ctx-edad', '45');
   await page.fill('#ctx-pacienteId', '12345678Z');
   await page.click('[data-action="go-step-2"]');
+  assert.equal(await page.locator('.stepper__item').count(), 6, 'el flujo tiene 6 pasos');
+  assert.equal(await page.locator('.stepper__item', {hasText: 'Revisión de variables'}).count(), 0, 'sin el antiguo paso de revisión');
   await page.waitForFunction(() => /DNI/.test(document.body.textContent));
   assert.equal(dialogs, 0);
   assert.deepEqual(errors, []);
@@ -78,7 +80,7 @@ test('flujo: pendiente → provisional → modificación profesional → informe
   const row = page.locator('[data-manual-row="tabaquismo"]');
   await row.locator('select').selectOption('si');
   await row.locator('[data-action="confirm-field"]').click();
-  await page.click('[data-action="calculate-and-go-5"]');
+  await page.click('[data-action="calculate-and-go-4"]');
   assert.ok(await page.locator('[data-provisional]').isVisible(), 'resultado provisional visible');
   assert.match(await page.locator('.result-card h2').textContent(), /provisional/);
   assert.match(await page.locator('[data-provisional]').textContent(), /no se interpreta como «No»/);
@@ -92,11 +94,11 @@ test('flujo: pendiente → provisional → modificación profesional → informe
   await page.waitForSelector('.result-card.level-1');
   assert.match(await page.locator('.result-card').textContent(), /Modificado por el profesional/);
   // plan
-  await page.click('[data-action="go-step-6"]');
+  await page.click('[data-action="go-step-5"]');
   await page.click('[data-action="apply-recommended"]');
   await page.locator('select[data-iv-field="status"]').first().selectOption('done');
   await page.fill('#plan-next-review', '2026-09-01');
-  await page.click('[data-action="go-step-7"]');
+  await page.click('[data-action="go-step-6"]');
   const text = await page.locator('#clinical-report-pre').textContent();
   assert.match(text, /rovisional/);
   assert.match(text, /Prioridad 1/);
@@ -137,9 +139,9 @@ test('guardar y eliminar caso: confirmación antes de borrar; beforeunload con c
   page.on('dialog', async (d) => { if (d.type() === 'beforeunload') beforeunload = true; await d.accept(); });
   await page.click('[data-action="go-step-2"]');
   await page.click('[data-action="skip-to-manual"]');
-  await page.click('[data-action="calculate-and-go-5"]');
+  await page.click('[data-action="calculate-and-go-4"]');
+  await page.click('[data-action="go-step-5"]');
   await page.click('[data-action="go-step-6"]');
-  await page.click('[data-action="go-step-7"]');
   await page.fill('#case-name-input', 'Caso e2e');
   await page.click('[data-action="save-case"]');
   await page.waitForFunction(() => /Caso guardado/.test(document.body.textContent));
@@ -208,10 +210,10 @@ test('móvil 375 px: sin desbordamiento horizontal en los 7 pasos', { skip: !chr
   await page.click('[data-action="go-step-2"]'); assert.ok((await overflow()) <= 0, 'paso 2');
   await page.click('[data-action="try-examples"]'); await page.click('[data-action="pick-example"]');
   await page.click('[data-xp="analyze"]'); await page.waitForSelector('[data-xp-row]'); assert.ok((await overflow()) <= 0, 'paso 2 con propuestas');
-  await page.click('[data-action="skip-to-manual"]'); assert.ok((await overflow()) <= 0, 'paso 4');
-  await page.click('[data-action="calculate-and-go-5"]'); assert.ok((await overflow()) <= 0, 'paso 5');
-  await page.click('[data-action="go-step-6"]'); await page.click('[data-action="apply-recommended"]'); assert.ok((await overflow()) <= 0, 'paso 6');
-  await page.click('[data-action="go-step-7"]'); assert.ok((await overflow()) <= 0, 'paso 7');
+  await page.click('[data-action="skip-to-manual"]'); assert.ok((await overflow()) <= 0, 'paso 3');
+  await page.click('[data-action="calculate-and-go-4"]'); assert.ok((await overflow()) <= 0, 'paso 4');
+  await page.click('[data-action="go-step-5"]'); await page.click('[data-action="apply-recommended"]'); assert.ok((await overflow()) <= 0, 'paso 5');
+  await page.click('[data-action="go-step-6"]'); assert.ok((await overflow()) <= 0, 'paso 6');
 });
 
 test('accesibilidad WCAG A/AA con axe (si AXE_PATH)', { skip: !chromium || !process.env.AXE_PATH }, async () => {
@@ -227,8 +229,8 @@ test('accesibilidad WCAG A/AA con axe (si AXE_PATH)', { skip: !chromium || !proc
   await page.click('[data-action="go-step-2"]'); await run('paso 2');
   await page.click('[data-action="try-examples"]'); await page.click('[data-action="pick-example"]');
   await page.click('[data-xp="analyze"]'); await page.waitForSelector('[data-xp-row]'); await run('paso 2 con propuestas');
-  await page.click('[data-action="skip-to-manual"]'); await run('paso 4');
-  await page.click('[data-action="calculate-and-go-5"]'); await run('paso 5');
-  await page.click('[data-action="go-step-6"]'); await page.click('[data-action="apply-recommended"]'); await run('paso 6');
-  await page.click('[data-action="go-step-7"]'); await run('paso 7');
+  await page.click('[data-action="skip-to-manual"]'); await run('paso 3');
+  await page.click('[data-action="calculate-and-go-4"]'); await run('paso 4');
+  await page.click('[data-action="go-step-5"]'); await page.click('[data-action="apply-recommended"]'); await run('paso 5');
+  await page.click('[data-action="go-step-6"]'); await run('paso 6');
 });

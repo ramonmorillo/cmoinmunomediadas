@@ -1,5 +1,8 @@
 # Changelog
 
+## Sin publicar — diciembre de 2026
+- Retirado el paso «Revisión de variables» (sin función desde la integración del panel común de extracción): el flujo pasa de 7 a 6 pasos (Nueva estratificación, Historia clínica, Completar información, Resultado, Plan de intervenciones, Informe final). La revisión de las propuestas se hace en el paso «Historia clínica». Sin cambios en el modelo, las puntuaciones ni los niveles.
+
 ## v1.2.0 — 2026-11-11 — Flujo común CMO (CMO Design System 0.3.0)
 
 Sin cambios en el modelo clínico: `config.js`, `cmo-engine.js`, `needs-mapper.js`, `interventions-catalog.js` y `heuristic-extraction.js` intactos (huella SHA-256 en `tests/fixtures/clinical-files.sha256.json`). Publicación: `APP_VERSION` «v1.1.0 · Octubre 2026» → «v1.2.0 · Noviembre 2026» y `cmo-app-meta` 1.1.0 → 1.2.0; `releaseDate: "2026-11-11"`.

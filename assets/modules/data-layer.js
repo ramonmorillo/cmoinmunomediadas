@@ -220,8 +220,8 @@ export function restoreStateFromCase(savedCase) {
   state.plan = savedCase.plan || { nextReview: '', notes: '' };
   // El resultado no se toma del caso guardado: siempre se recalcula con el motor vigente.
   recomputeStratification(state);
-  state.step = 5;
-  state.highestStepReached = 7;
+  state.step = 4;
+  state.highestStepReached = 6;
   return state;
 }
 

@@ -64,13 +64,11 @@ function renderCurrentStep() {
     case 3:
       return ui.renderStep3(state);
     case 4:
-      return ui.renderStep4(state);
+      return ui.renderStep4(state, evaluation());
     case 5:
-      return ui.renderStep5(state, evaluation());
+      return ui.renderStep5(state);
     case 6:
-      return ui.renderStep6(state);
-    case 7:
-      return ui.renderStep7(state, {
+      return ui.renderStep6(state, {
         executiveSummary: buildExecutiveSummary(state, evaluation()),
         clinicalReport: reportToText(currentReport()),
         extractionReport: buildExtractionReport(state),
@@ -242,24 +240,21 @@ document.addEventListener('click', (e) => {
       goToStep(3);
       break;
     case 'go-step-4':
+      recompute();
+      goToStep(4);
+      break;
+    case 'calculate-and-go-4':
+      recompute();
       goToStep(4);
       break;
     case 'go-step-5':
-      recompute();
-      goToStep(5);
-      break;
-    case 'calculate-and-go-5':
-      recompute();
       goToStep(5);
       break;
     case 'go-step-6':
       goToStep(6);
       break;
-    case 'go-step-7':
-      goToStep(7);
-      break;
     case 'skip-to-manual':
-      goToStep(4);
+      goToStep(3);
       break;
     case 'try-examples':
       pickExampleCase();
@@ -273,9 +268,6 @@ document.addEventListener('click', (e) => {
       if (text && box) box.value = text;
       break;
     }
-    case 'bulk-select-all':
-      actionEl.closest('[data-review-group]')?.querySelectorAll('[data-bulk-select]').forEach((cb) => { cb.checked = true; });
-      break;
     case 'apply-override': {
       const level = document.getElementById('override-level')?.value || '';
       if (!level) {
@@ -306,21 +298,6 @@ document.addEventListener('click', (e) => {
       const fieldId = actionEl.dataset.field;
       const isContext = actionEl.dataset.isContext === 'true';
       markVariableUnknown(state, fieldId, { isContext });
-      recompute();
-      render();
-      break;
-    }
-    case 'bulk-confirm': {
-      const section = actionEl.closest('[data-review-group]');
-      if (!section) break;
-      section.querySelectorAll('[data-bulk-select]:checked').forEach((cb) => {
-        const fieldId = cb.dataset.field;
-        const isContext = cb.dataset.isContext === 'true';
-        const row = cb.closest('[data-review-row]');
-        const control = row ? row.querySelector('[data-review-value]') : null;
-        const value = control ? control.value : '';
-        confirmVariable(state, fieldId, value === '' ? null : value, { isContext });
-      });
       recompute();
       render();
       break;
