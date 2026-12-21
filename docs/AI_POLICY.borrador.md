@@ -70,7 +70,7 @@ contradictorias, no atribuibles ni manuales.
 
 Cada variable confirmada conserva su **origen**: extracción confirmada sin
 cambios (`ai_confirmed`), corregida por el farmacéutico (`ai_modified`) o
-manual (`manual`). El informe lo refleja. `[PENDIENTE: ver incertidumbre 2]`
+manual (`manual`). El informe lo refleja. El informe de extracción se genera a partir del origen de cada variable (corregido en diciembre de 2026).
 
 ## Privacidad
 
@@ -95,7 +95,7 @@ responsable de la estratificación final y del plan de atención farmacéutica.
 ## 3. Incertidumbres y decisiones que requieren al autor
 
 1. **Terminología («IA» frente a «reglas»).** Mantener «IA» puede inducir a pensar que hay un modelo de lenguaje. Decisión editorial tuya; el borrador usa «extracción asistida por reglas».
-2. **`buildValidationLog` y `confianza`.** En `data-layer.js` el registro de validación y el informe (`export-layer.js`, «confianza X %») siguen leyendo `aiStatus/aiConfidence`. No he comprobado, ni modificado, si con el panel común esos campos se rellenan; si no, el informe mostraría «—». Sin verificar, la sección «Trazabilidad» promete solo el origen. Recomiendo una comprobación aparte antes de aprobar el texto.
+2. **Informe de extracción (resuelto).** Con el panel común `state.lastExtraction` nunca se rellenaba y el informe decía siempre «estratificación manual». `buildExtractionReport` ahora se basa en el origen de cada variable (sin confianza ni mención a IA real) y tiene tests propios. `buildValidationLog` ya no lo usa; queda sin consumidores y es candidato a retirada.
 3. **Rutas de código heredadas.** Parte de `data-layer.js` (carga de resultados con `status/confidence`) puede ser código sin uso tras retirar el paso 3 y el módulo remoto. No he auditado esa limpieza.
 4. **Cumplimiento (RGPD/LOPDGDD, producto sanitario).** No he añadido texto legal nuevo; sigue siendo responsabilidad del centro.
 5. **Autoría y versión.** No consta fecha ni versión del documento: `[PENDIENTE: decidir cabecera de versión]`.
