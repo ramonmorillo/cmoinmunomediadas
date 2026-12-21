@@ -10,12 +10,12 @@ assets/
   app.js                       orquestación del wizard de 6 pasos, eventos
   modules/
     config.js                  variables clínicas, pesos, bloques, umbrales,
-                                definiciones/criterios para la IA (fuente de verdad)
+                                definiciones/criterios (fuente de verdad)
     cmo-engine.js               cálculo determinista de puntuación/nivel
       needs-mapper.js             variables confirmadas -> necesidades C/M/O
     interventions-catalog.js    catálogo de intervenciones seleccionables
     data-layer.js                estado central, trazabilidad, autosave, reset
-    export-layer.js              informe final, informe IA, resúmenes, copiar/imprimir
+    export-layer.js              informe final, informe de extracción, resúmenes, copiar/imprimir
     ui.js                        renderizado de cada paso del wizard
 CLINICAL_MODEL.md
 ARCHITECTURE.md
@@ -32,11 +32,11 @@ CHANGELOG.md
 puntúan, qué reglas especiales hay). Ningún otro módulo contiene un peso o un
 umbral hardcodeado — todos leen de `config.js`. Esto permite que el modelo
 clínico se actualice en el futuro sin tocar el motor de cálculo, la
-extracción IA ni la interfaz.
+extracción asistida ni la interfaz.
 
 `cmo-engine.js` es una función pura: `computeStratification(variables,
 tipoEI) -> { total, breakdown, level, pregnancyTrigger, contributingFactors }`.
-No conoce IA, no conoce el DOM, no conoce almacenamiento. Se puede probar de
+No conoce la extracción, no conoce el DOM, no conoce almacenamiento. Se puede probar de
 forma aislada (y de hecho se prueba con los 6 casos clínicos ficticios del
 control de calidad).
 
@@ -56,7 +56,7 @@ control de calidad).
    básica/avanzada/dependiente del centro), personalización, intervención
    manual.
 6. **Informe final** — resumen inteligente, informe clínico completo,
-   informe de extracción IA (trazabilidad), exportar/copiar/imprimir,
+   informe de extracción (trazabilidad por origen), exportar/copiar/imprimir,
    "Copiar resumen para historia clínica".
 
 ## Estado y trazabilidad (`data-layer.js`)
@@ -86,8 +86,8 @@ como tarjetas seleccionables con: necesidad relacionada, dimensión CMO,
 disponibilidad (`basica|avanzada|centro`), niveles para los que está
 recomendada. El farmacéutico decide qué ejecuta; el catálogo solo sugiere.
 
-## Sin IA disponible / modo manual
+## Modo manual
 
-La estratificación manual (pasos 3-7 sin haber usado el paso 2) funciona de
-forma completa e idéntica. La IA es una aceleración opcional, nunca un
+La estratificación manual (paso 3 en adelante sin haber usado el paso 2) funciona de
+forma completa e idéntica. La extracción asistida es una aceleración opcional, nunca un
 requisito.
