@@ -67,7 +67,7 @@ Integrado con el componente común del DS (`src/cmo-ds/cmo-extractor-panel.js` +
 - Nunca sobrescribe un dato manual sin confirmación explícita; la confirmación en bloque solo incorpora propuestas explícitas ya revisadas; manuales y derivadas nunca son confirmables en bloque.
 - El texto pegado se borra al analizar y no se guarda; el contenido dinámico se escapa. **[PENDIENTE]** evaluación de usabilidad con farmacéuticos.
 
-## Servicio remoto de extracción (auditoría de diciembre de 2026)
-- Hallazgo (objetivo): `assets/modules/clinical-extraction-service.js` ya no es importado por ninguna pieza de la aplicación desde la integración del panel común; el `extractionEndpointUrl` está vacío por defecto. La ruta remota es, por tanto, **código heredado inalcanzable** desde la interfaz actual.
-- Prueba de regresión añadida (`tests/privacidad-red.test.js`): ninguna pieza importa el servicio, el código propio no usa fetch/XHR/sendBeacon/WebSocket/EventSource y el endpoint está vacío en `index.html`.
-- No se ha modificado ni eliminado el módulo ni la documentación de privacidad/política de IA del repositorio: retirarlo o rehabilitarlo es una decisión de política. `[PENDIENTE: decisión del responsable]`
+## Servicio remoto de extracción (retirado, diciembre de 2026)
+- Auditoría: `clinical-extraction-service.js` no era importado por ninguna pieza de la app desde la integración del panel común (código heredado inalcanzable).
+- Retirado a petición del autor: módulo eliminado, clave `extractionEndpointUrl` y su configuración en `index.html` eliminadas; documentación de uso/política actualizada de forma mínima y marcada `[PENDIENTE: revisión del autor]` (no se han redactado nuevos textos legales).
+- `tests/privacidad-red.test.js` impide que reaparezca el módulo o la clave y que el código propio abra conexiones de red.

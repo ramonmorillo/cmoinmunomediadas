@@ -35,22 +35,9 @@ no funcionan abriendo `index.html` directamente con `file://`.)
 
 No requiere variables de entorno ni build step: es HTML/CSS/JS estático.
 
-## Extracción por IA real (opcional)
+## Extracción
 
-Por defecto la aplicación funciona en **modo demostración** (heurística
-local de palabras clave, claramente etiquetada como tal, sin llamadas
-externas). Para usar un modelo de IA real, despliegue su propio backend
-(función serverless) que reciba `{ clinicalText, variables, instructions }`
-y devuelva `{ results: [...] }`, y configure su URL en `index.html`:
-
-```html
-<script>
-  window.CMO_APP_CONFIG = { extractionEndpointUrl: 'https://mi-backend.ejemplo.org/extraer' };
-</script>
-```
-
-Nunca incluya claves de API en el frontend. Ver `AI_POLICY.md` y
-`ARCHITECTURE.md`.
+La extracción es **exclusivamente local** (heurística y motor de reglas en el navegador; sin llamadas externas ni APIs de IA). La ruta remota opcional (`extractionEndpointUrl`) se retiró en diciembre de 2026. `[PENDIENTE: revisión del autor]`
 
 ## Estructura del proyecto
 
@@ -62,8 +49,7 @@ assets/
   modules/
     config.js                           modelo clínico (fuente de verdad)
     cmo-engine.js                       cálculo de estratificación
-    clinical-extraction-service.js      orquestación de extracción IA/demo
-    heuristic-extraction.js             heurística local (modo demostración)
+        heuristic-extraction.js             heurística local (modo demostración)
     needs-mapper.js                     variables -> necesidades CMO
     interventions-catalog.js            catálogo de intervenciones
     data-layer.js                       estado, trazabilidad, privacidad

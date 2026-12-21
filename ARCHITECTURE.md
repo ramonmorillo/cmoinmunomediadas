@@ -12,8 +12,7 @@ assets/
     config.js                  variables clínicas, pesos, bloques, umbrales,
                                 definiciones/criterios para la IA (fuente de verdad)
     cmo-engine.js               cálculo determinista de puntuación/nivel
-    clinical-extraction-service.js  extracción IA (o modo demo), sin claves en frontend
-    needs-mapper.js             variables confirmadas -> necesidades C/M/O
+      needs-mapper.js             variables confirmadas -> necesidades C/M/O
     interventions-catalog.js    catálogo de intervenciones seleccionables
     data-layer.js                estado central, trazabilidad, autosave, reset
     export-layer.js              informe final, informe IA, resúmenes, copiar/imprimir
@@ -48,7 +47,7 @@ control de calidad).
    siempre visible en la cabecera.
 2. **Historia clínica / extracción automática** — cuadro de texto amplio,
    contador de caracteres, "Analizar historia clínica" (usa
-   `clinical-extraction-service.js`) / "Borrar texto". Si la IA no está
+   el extractor local) / "Borrar texto". Si la IA no está
    configurada o falla: aviso claro y continuación manual, nunca bloqueo.
 3. **Revisión de variables** — resultados agrupados por confianza (alta /
    dudosa-incompleta / no encontrada / contradictoria), evidencia
@@ -81,26 +80,9 @@ finalValue, matched, modifiedByPharmacist }` pensado para poder exportar
 métricas de validación de la extracción en el futuro (sección 24), sin
 necesitar base de datos ahora.
 
-## Extracción IA (`clinical-extraction-service.js`)
+## Extracción
 
-```
-extractClinicalVariables(text, variableDefinitions) -> Promise<ExtractionResult>
-```
-- Nunca contiene ni transmite una API key de proveedor de IA.
-- Intenta `POST` a un endpoint configurable
-  (`window.CMO_APP_CONFIG?.extractionEndpointUrl`), pensado para que cada
-  hospital/farmacéutico despliegue su propia función serverless que
-  reenvíe la petición al proveedor de IA que prefiera con su propia clave
-  del lado servidor. La app nunca sabe ni necesita saber qué proveedor es.
-- Si no hay endpoint configurado, o la petición falla, cae a **modo
-  demostración**, explícitamente etiquetado como tal, que no debe
-  confundirse con un resultado real de IA.
-- Devuelve, por variable, exactamente la estructura pedida en la sección 5
-  del encargo: `variable, value, status, confidence, evidence,
-  reasoning_summary, needs_human_confirmation`.
-- El motor de cálculo (`cmo-engine.js`) solo puede leer variables cuyo
-  estado sea `confirmed` en `data-layer.js` — un resultado de IA por sí solo
-  nunca entra en el cálculo.
+Exclusivamente local (`assets/extractor/` + panel común). El antiguo `clinical-extraction-service.js` (ruta remota opcional) se retiró en diciembre de 2026; no hay endpoint ni claves de proveedor. `[PENDIENTE: revisión del autor]`
 
 ## Catálogo de intervenciones y necesidades
 

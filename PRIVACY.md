@@ -13,9 +13,9 @@ identificador real.
 
 - **El texto de la historia clínica pegado en el paso 2 no se almacena.**
   Vive únicamente en la memoria del navegador durante la sesión activa. No
-  se escribe en `localStorage`, no se envía a ningún sitio salvo, si usted
-  configura un `extractionEndpointUrl` propio, al endpoint de extracción que
-  usted mismo haya desplegado (bajo su responsabilidad y la de su centro).
+  se escribe en `localStorage` y no se envía a ningún sitio: la extracción
+  es exclusivamente local (la ruta remota opcional se retiró en diciembre
+  de 2026). `[PENDIENTE: revisión del autor]`
 - **Los fragmentos de evidencia textual** que justifican cada hallazgo de
   IA (citas literales del texto pegado) tampoco se guardan de forma
   persistente: existen solo en memoria durante la sesión y no se incluyen
@@ -26,8 +26,7 @@ identificador real.
   seleccionadas. Nunca se guarda el texto narrativo de la historia clínica
   ni las citas de evidencia. Puede eliminar cualquier caso guardado desde
   "Cargar caso".
-- Nada se envía a servidores de Anthropic ni de ningún otro proveedor de IA
-  salvo que usted configure explícitamente un endpoint propio.
+- Nada se envía a servidores de Anthropic ni de ningún otro proveedor de IA.
 
 ## Botón "Nueva estratificación"
 

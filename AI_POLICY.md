@@ -31,30 +31,15 @@ Y siempre incluye: `value`, `confidence` (0-1), `evidence` (fragmento
 textual literal), `reasoning_summary` (explicación breve y verificable) y
 `needs_human_confirmation: true`.
 
-## Arquitectura (sin claves de API en el frontend)
+## Arquitectura (extracción exclusivamente local)
 
-`assets/modules/clinical-extraction-service.js` es la única capa que
-gestiona la extracción. Nunca contiene ni transmite una clave de proveedor
-de IA. Su comportamiento:
-
-1. Si `window.CMO_APP_CONFIG.extractionEndpointUrl` está configurado, envía
-   el texto clínico y la definición de las variables (`config.js`) a ese
-   endpoint mediante `POST` y espera de vuelta un array de resultados con la
-   forma descrita arriba. Ese endpoint debe ser una función/backend propio
-   del hospital que reenvíe la petición al proveedor de IA que decida, con
-   su clave del lado servidor. Esta aplicación no sabe ni necesita saber qué
-   proveedor es: puede cambiarse sin tocar la lógica clínica ni la interfaz.
-2. Si no hay endpoint configurado, la aplicación funciona en **modo
-   demostración**: una búsqueda heurística de palabras clave totalmente
-   local (`assets/modules/heuristic-extraction.js`), determinista y
-   auditable. **No es un modelo de lenguaje** y se etiqueta siempre como
-   "Modo demostración" en la interfaz — nunca se presenta como si fuera un
-   resultado de IA real.
-3. Si la petición al endpoint falla (red, error del servidor, formato
-   inesperado), se muestra: *"No ha sido posible realizar la extracción
-   automática. Puede continuar la estratificación manualmente."* La
-   herramienta nunca se bloquea: la estratificación manual completa está
-   siempre disponible, con o sin IA.
+Desde diciembre de 2026 la extracción se realiza íntegramente en el navegador
+(`assets/extractor/` y el panel común del CMO Design System): reglas
+deterministas y auditables, sin modelos de lenguaje, sin claves de API y sin
+envío de texto a ningún servicio. El módulo remoto
+`clinical-extraction-service.js` y la opción `extractionEndpointUrl` se han
+eliminado. Los estados de extracción y la confirmación humana siguen las
+reglas descritas en este documento. `[PENDIENTE: revisión del autor]`
 
 ## Confirmación humana obligatoria
 
