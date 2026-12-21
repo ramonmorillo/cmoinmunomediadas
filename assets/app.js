@@ -2,10 +2,12 @@
 // pasos. La lógica clínica vive en cmo-engine.js/config.js; este módulo solo
 // coordina UI <-> datos.
 
-import { EXAMPLE_CASES, scoredFieldsForDiseaseType, extractableContextFields, CONTEXT_FIELDS } from './modules/config.js';
+import { EXAMPLE_CASES, scoredFieldsForDiseaseType, CONTEXT_FIELDS, ageToGroup, AGE_GROUPS } from './modules/config.js';
+import { mountExtractorPanel } from './cmo-ds/cmo-extractor-panel.js';
+import { adapter as extractorAdapter, withCase } from './extractor/adapter.js';
+import { computeStratification } from './modules/cmo-engine.js';
 import {
   createInitialState,
-  applyExtractionResult,
   confirmVariable,
   markVariableUnknown,
   recomputeStratification,
@@ -14,7 +16,6 @@ import {
   deleteCaseFromLibrary,
   restoreStateFromCase
 } from './modules/data-layer.js';
-import { extractClinicalVariables } from './modules/clinical-extraction-service.js';
 import {
   buildExecutiveSummary,
   buildExtractionReport,
@@ -50,6 +51,7 @@ function render() {
       ${renderCurrentStep()}
     </main>
   `;
+  mountAssistant();
   renderModal();
 }
 
@@ -124,17 +126,60 @@ function showToast(text) {
 }
 
 // ------------------------------------------------------------- Extracción --
-async function runAnalysis() {
-  if (!state.narrativeText.trim()) return;
-  state.analyzing = true;
-  render();
-  const clinicalFields = scoredFieldsForDiseaseType(state.context.tipoEI);
-  const contextFields = extractableContextFields();
-  const result = await extractClinicalVariables(state.narrativeText, { clinicalFields, contextFields });
-  applyExtractionResult(state, result);
-  state.analyzing = false;
-  state.highestStepReached = Math.max(state.highestStepReached || 1, 3);
-  render();
+// Panel común de extracción asistida (DS). render() redibuja todo #root: el panel vive en un nodo persistente
+// que se reinserta en su hueco; se vuelve a montar solo si cambia el tipo de EI (cambia el conjunto de variables).
+let panel = null, panelHost = null, panelKey = null;
+function relevantIds() { return new Set(scoredFieldsForDiseaseType(state.context.tipoEI).map((f) => f.id)); }
+function assistantAdapter() {
+  const ok = relevantIds();
+  const keep = (list) => (list || []).filter((d) => ok.has(d.variableId));
+  return {
+    ...extractorAdapter,
+    variables: extractorAdapter.variables.filter((v) => ok.has(v.id)),
+    derive: (ctx, api) => keep(extractorAdapter.derive(ctx, api)),
+    fromMeds: (meds, api, o) => keep(extractorAdapter.fromMeds(meds, api, o))
+  };
+}
+function mountAssistant() {
+  const slot = document.getElementById('extractor-slot');
+  if (!slot) return;
+  const key = state.context.tipoEI || '';
+  if (!panel || panelKey !== key) {
+    panel?.destroy();
+    panelKey = key;
+    panelHost = document.createElement('div');
+    panelHost.id = 'extractorPanel';
+    const defOf = (id) => scoredFieldsForDiseaseType(state.context.tipoEI).find((f) => f.id === id);
+    panel = mountExtractorPanel(panelHost, {
+      adapter: assistantAdapter(),
+      uncertaintyAdapter: () => {
+        const w = withCase(computeStratification), ok = relevantIds();
+        return { ...w, uncertainty: { ...w.uncertainty, domain: Object.fromEntries(Object.entries(w.uncertainty.domain).filter(([id]) => ok.has(id))) } };
+      },
+      referenceDate: () => new Date().toISOString().slice(0, 10),
+      dimensionLabels: { clinical: 'Variables clínicas', pharmacotherapy: 'Variables farmacoterapéuticas', social: 'Variables sociosanitarias' },
+      optionsOf: (id) => { const f = defOf(id); return f ? { type: 'choice', options: f.options.map((o) => ({ value: o.value, label: o.label })) } : null; },
+      get: (id) => { const v = state.variables[id]; return v && v.confirmed && v.value ? v.value : ''; },
+      set: (id, value) => {
+        const f = defOf(id);
+        if (!f || !f.options.some((o) => o.value === value)) return { ok: false, message: 'Valor no válido para esta variable.' };
+        confirmVariable(state, id, value, { isContext: false });
+        recompute(); render(); return { ok: true };
+      },
+      clear: (id) => { delete state.variables[id]; recompute(); render(); },
+      snapshot: (id) => (state.variables[id] ? { ...state.variables[id] } : null),
+      restore: (id, snap) => { if (snap) state.variables[id] = snap; else delete state.variables[id]; recompute(); render(); },
+      confirmed: () => {
+        const out = Object.fromEntries(Object.entries(state.variables).filter(([, v]) => v && v.confirmed && v.value).map(([id, v]) => [id, v.value]));
+        const g = AGE_GROUPS.find((x) => x.value === ageToGroup(state.context.edad));
+        if (g) out.edad = String(g.min);
+        if (state.context.tipoEI) out.tipoEI = state.context.tipoEI;
+        return out;
+      },
+      onProvenance: (id, p) => { const v = state.variables[id]; if (v && v.confirmed && p) v.origin = p.decision === 'edited' ? 'ai_modified' : 'ai_confirmed'; }
+    });
+  }
+  slot.replaceWith(panelHost);
 }
 
 // ------------------------------------------------------- Intervenciones --
@@ -216,19 +261,16 @@ document.addEventListener('click', (e) => {
     case 'skip-to-manual':
       goToStep(4);
       break;
-    case 'clear-text':
-      state.narrativeText = '';
-      state.lastExtraction = null;
-      render();
-      break;
     case 'try-examples':
       pickExampleCase();
       break;
     case 'pick-example': {
       const text = EXAMPLE_CASES[actionEl.dataset.example];
-      if (text) { state.narrativeText = text; dirty = true; }
       activeModal = null;
       render();
+      // El ejemplo (ficticio) se coloca en el cuadro del panel; el texto no se guarda en el estado.
+      const box = document.querySelector('#extractorPanel .cmo-xp__text');
+      if (text && box) box.value = text;
       break;
     }
     case 'bulk-select-all':
@@ -249,9 +291,6 @@ document.addEventListener('click', (e) => {
       toast(state.override ? 'Modificación profesional aplicada; el resultado automático se conserva.' : 'Modificación retirada.');
       break;
     }
-    case 'analyze-text':
-      runAnalysis();
-      break;
     case 'confirm-field': {
       const fieldId = actionEl.dataset.field;
       const isContext = actionEl.dataset.isContext === 'true';

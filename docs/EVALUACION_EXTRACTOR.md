@@ -60,3 +60,9 @@ npm test
 npm run eval:extractor      # añadir -v para ver los errores por caso
 node scripts/make-snapshot.mjs   # solo si cambia el banco de referencia
 ```
+
+## Interfaz: panel «Extracción asistida de información clínica»
+Integrado con el componente común del DS (`src/cmo-ds/cmo-extractor-panel.js` + `.css`, clases `.cmo-xp*`, sin `!important`) sobre el adaptador de esta herramienta. Se integra en el paso 2; las decisiones se escriben con `confirmVariable` (origen `ai_confirmed`/`ai_modified` según confirmar o corregir; el motor `computeStratification` no cambia). El panel solo ofrece las variables que puntúan para el tipo de EI elegido en el paso 1 (edad y tipo se toman del paso 1) y se vuelve a montar si cambia el tipo. El paso 3 (revisión por estados de IA) deja de ser necesario con este flujo y el botón «Volver» del paso 4 apunta ahora al paso 2; el servicio opcional de extracción remota (`clinical-extraction-service.js`) ya no se invoca desde la interfaz y queda sin tocar. **[PENDIENTE]** decidir si se retira el paso 3 y ese servicio.
+- Confirmar / corregir / rechazar / deshacer / limpiar; icono + texto de estado (✔ ⚠ ✖ ○, sin porcentajes); evidencia con la expresión localizada; «Pregunta sugerida» por variable no firme; entrevista farmacéutica sugerida (reglas locales); análisis de incertidumbre con el algoritmo ORIGINAL (si no es fiable, lo dice).
+- Nunca sobrescribe un dato manual sin confirmación explícita; la confirmación en bloque solo incorpora propuestas explícitas ya revisadas; manuales y derivadas nunca son confirmables en bloque.
+- El texto pegado se borra al analizar y no se guarda; el contenido dinámico se escapa. **[PENDIENTE]** evaluación de usabilidad con farmacéuticos.

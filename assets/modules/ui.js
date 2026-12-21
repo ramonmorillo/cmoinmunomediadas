@@ -108,31 +108,17 @@ export function renderStep1(state) {
 
 // ---------------------------------------------------------------- Paso 2 --
 export function renderStep2(state) {
-  const text = state.narrativeText || '';
-  const count = text.length;
-  const statusBox = state.lastExtraction ? renderExtractionStatus(state.lastExtraction) : '';
   return `
   <section class="card">
     <h2>Importar información clínica</h2>
     <p class="muted">Pega aquí el texto de la historia clínica (antecedentes, tratamiento, analíticas, actividad de la enfermedad, adherencia, situación social…). La extracción automática (servicio de IA si está configurado; si no, heurística local de demostración) propondrá lo que encuentre; todo debe ser revisado por ti antes de usarse en el cálculo.</p>
     ${renderPrivacyBanner()}
-    <textarea id="narrative-text" rows="14" placeholder="Pega aquí el texto de la historia clínica…">${esc(text)}</textarea>
-    <div class="textarea-meta">
-      <span>${count.toLocaleString('es-ES')} caracteres</span>
-      <div class="textarea-meta__actions">
-        <button type="button" class="btn btn--ghost" data-action="clear-text">Borrar texto</button>
-        <button type="button" class="btn btn--secondary" data-action="try-examples">Probar con un caso de ejemplo</button>
-        <button type="button" class="btn btn--primary" data-action="analyze-text" ${text.trim() ? '' : 'disabled'}>
-          ${state.analyzing ? 'Analizando…' : 'Analizar historia clínica'}
-        </button>
-      </div>
-    </div>
-    ${statusBox}
+    <div id="extractor-slot"></div>
+    <div class="textarea-meta__actions"><button type="button" class="btn btn--secondary" data-action="try-examples">Probar con un caso de ejemplo</button></div>
   </section>
   <div class="step-actions step-actions--split">
     <button type="button" class="btn btn--ghost" data-action="go-step-1">← Volver</button>
-    <button type="button" class="btn btn--secondary" data-action="skip-to-manual">Continuar sin extracción (manual) →</button>
-    ${state.lastExtraction ? '<button type="button" class="btn btn--primary" data-action="go-step-3">Revisar información extraída →</button>' : ''}
+    <button type="button" class="btn btn--secondary" data-action="skip-to-manual">Continuar a completar información →</button>
   </div>`;
 }
 
@@ -277,7 +263,7 @@ export function renderStep4(state) {
   </section>
 
   <div class="step-actions step-actions--split">
-    <button type="button" class="btn btn--ghost" data-action="go-step-3">← Volver</button>
+    <button type="button" class="btn btn--ghost" data-action="go-step-2">← Volver</button>
     <button type="button" class="btn btn--primary" data-action="calculate-and-go-5">Calcular estratificación →</button>
   </div>`;
 }

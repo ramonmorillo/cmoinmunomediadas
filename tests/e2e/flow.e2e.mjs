@@ -161,8 +161,8 @@ test('privacidad: ninguna petición externa y nada del texto narrativo en almace
   await page.click('[data-action="go-step-2"]');
   await page.click('[data-action="try-examples"]');
   await page.click('[data-action="pick-example"]');
-  await page.click('[data-action="analyze-text"]');
-  await page.waitForSelector('[data-action="go-step-3"]');
+  await page.click('[data-xp="analyze"]');
+  await page.waitForSelector('[data-xp-row]');
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
   assert.doesNotMatch(stored, /Paciente|años/);
   assert.deepEqual(external, []);
@@ -174,11 +174,30 @@ test('revisión: las propuestas no vienen premarcadas y nada se confirma sin acc
   await page.click('[data-action="go-step-2"]');
   await page.click('[data-action="try-examples"]');
   await page.click('[data-action="pick-example"]');
-  await page.click('[data-action="analyze-text"]');
-  await page.waitForSelector('[data-action="go-step-3"]');
-  await page.click('[data-action="go-step-3"]');
-  assert.equal(await page.locator('[data-bulk-select]:checked').count(), 0);
-  assert.equal(await page.locator('.review-row--confirmed').count(), 0);
+  await page.click('[data-xp="analyze"]');
+  await page.waitForSelector('[data-xp-row]');
+  assert.equal(await page.locator('[data-xp="bulkbox"]:checked').count(), 0);
+  assert.doesNotMatch(await page.locator('#extractorPanel').textContent(), /\bConfirmada\b/);
+  await page.click('[data-action="skip-to-manual"]');
+  assert.equal(await page.locator('.manual-row--confirmed, [data-manual-row] .badge--confirmed').count(), 0);
+});
+
+test('panel: confirmar una propuesta la incorpora al flujo existente y el panel sobrevive al redibujado', { skip: !chromium }, async () => {
+  const { page, errors } = await open();
+  await fillStep1(page);
+  await page.click('[data-action="go-step-2"]');
+  await page.click('[data-action="try-examples"]');
+  await page.click('[data-action="pick-example"]');
+  await page.click('[data-xp="analyze"]');
+  await page.waitForSelector('[data-xp-row]');
+  const accept = page.locator('[data-xp-row] [data-xp-accept]').first();
+  const id = await accept.evaluate((b) => b.closest('[data-xp-row]').dataset.xpRow);
+  await accept.click();
+  assert.match(await page.locator(`[data-xp-row="${id}"]`).textContent(), /Confirmada/, 'el panel conserva su estado tras render()');
+  await page.click('[data-action="skip-to-manual"]');
+  assert.equal(await page.locator(`section:has(h3:has-text("Variables pendientes")) [data-manual-row="${id}"]`).count(), 0, 'la variable confirmada ya no figura como pendiente');
+  assert.notEqual(await page.locator(`[data-manual-row="${id}"] select`).inputValue(), '', 'el valor confirmado llega al formulario');
+  assert.deepEqual(errors, []);
 });
 
 test('móvil 375 px: sin desbordamiento horizontal en los 7 pasos', { skip: !chromium }, async () => {
@@ -188,9 +207,8 @@ test('móvil 375 px: sin desbordamiento horizontal en los 7 pasos', { skip: !chr
   await fillStep1(page);
   await page.click('[data-action="go-step-2"]'); assert.ok((await overflow()) <= 0, 'paso 2');
   await page.click('[data-action="try-examples"]'); await page.click('[data-action="pick-example"]');
-  await page.click('[data-action="analyze-text"]'); await page.waitForSelector('[data-action="go-step-3"]');
-  await page.click('[data-action="go-step-3"]'); assert.ok((await overflow()) <= 0, 'paso 3');
-  await page.click('[data-action="go-step-4"]'); assert.ok((await overflow()) <= 0, 'paso 4');
+  await page.click('[data-xp="analyze"]'); await page.waitForSelector('[data-xp-row]'); assert.ok((await overflow()) <= 0, 'paso 2 con propuestas');
+  await page.click('[data-action="skip-to-manual"]'); assert.ok((await overflow()) <= 0, 'paso 4');
   await page.click('[data-action="calculate-and-go-5"]'); assert.ok((await overflow()) <= 0, 'paso 5');
   await page.click('[data-action="go-step-6"]'); await page.click('[data-action="apply-recommended"]'); assert.ok((await overflow()) <= 0, 'paso 6');
   await page.click('[data-action="go-step-7"]'); assert.ok((await overflow()) <= 0, 'paso 7');
@@ -208,9 +226,8 @@ test('accesibilidad WCAG A/AA con axe (si AXE_PATH)', { skip: !chromium || !proc
   await fillStep1(page);
   await page.click('[data-action="go-step-2"]'); await run('paso 2');
   await page.click('[data-action="try-examples"]'); await page.click('[data-action="pick-example"]');
-  await page.click('[data-action="analyze-text"]'); await page.waitForSelector('[data-action="go-step-3"]');
-  await page.click('[data-action="go-step-3"]'); await run('paso 3');
-  await page.click('[data-action="go-step-4"]'); await run('paso 4');
+  await page.click('[data-xp="analyze"]'); await page.waitForSelector('[data-xp-row]'); await run('paso 2 con propuestas');
+  await page.click('[data-action="skip-to-manual"]'); await run('paso 4');
   await page.click('[data-action="calculate-and-go-5"]'); await run('paso 5');
   await page.click('[data-action="go-step-6"]'); await page.click('[data-action="apply-recommended"]'); await run('paso 6');
   await page.click('[data-action="go-step-7"]'); await run('paso 7');
