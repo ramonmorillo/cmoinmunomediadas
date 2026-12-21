@@ -53,11 +53,7 @@ forma explícita.
 
 ## Validación futura
 
-`assets/modules/data-layer.js` (`buildValidationLog`) registra, por
-variable, el valor propuesto por la IA, su confianza, el valor finalmente
-confirmado, si coinciden y si fue corregido por el farmacéutico. Esto
-permite en el futuro evaluar la precisión real de la extracción automática
-sin necesitar base de datos por ahora (ver `ARCHITECTURE.md`).
+El registro de validación por variable (`buildValidationLog`) se retiró en diciembre de 2026 por no tener consumidores. La trazabilidad vigente es el origen de cada variable confirmada, recogido en el informe de extracción. `[PENDIENTE: revisión del autor]` La evaluación de la precisión con datos reales requiere un protocolo aprobado.
 
 ## Limitaciones
 

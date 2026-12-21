@@ -34,7 +34,7 @@ export function createInitialState() {
     // El texto narrativo vive SOLO en memoria durante la sesión. Nunca se
     // escribe en localStorage (ver PRIVACY.md).
     narrativeText: '',
-    lastExtraction: null, // último ExtractionResult devuelto por el servicio
+    lastExtraction: null, // sin uso desde la extracción local (se conserva por compatibilidad)
     // variables clínicas puntuables: fieldId -> VariableState
     variables: {},
     // variables contextuales extraíbles: fieldId -> VariableState
@@ -62,32 +62,6 @@ function emptyVariableState() {
     aiEvidence: '',
     aiReasoning: ''
   };
-}
-
-export function applyExtractionResult(state, extractionResult) {
-  state.lastExtraction = extractionResult;
-  if (!extractionResult || !Array.isArray(extractionResult.results)) return state;
-
-  extractionResult.results.forEach((r) => {
-    const isContext = CONTEXT_FIELDS.some((f) => f.id === r.variable);
-    const bucket = isContext ? state.contextVariables : state.variables;
-    const existing = bucket[r.variable] || emptyVariableState();
-    bucket[r.variable] = {
-      ...existing,
-      aiValue: r.value,
-      aiStatus: r.status,
-      aiConfidence: r.confidence,
-      aiEvidence: r.evidence,
-      aiReasoning: r.reasoning_summary,
-      // Un hallazgo de IA nunca se confirma solo: solo se preselecciona el
-      // valor si el estado es "found" (alta confianza estructural), pero
-      // sigue exigiendo confirmación humana explícita.
-      value: r.status === 'found' ? r.value : existing.value,
-      confirmed: false,
-      origin: 'unknown'
-    };
-  });
-  return state;
 }
 
 export function confirmVariable(state, fieldId, finalValue, { isContext = false } = {}) {
@@ -139,30 +113,6 @@ export function addSelectedIntervention(state, intervention) {
 export function removeSelectedIntervention(state, localId) {
   state.selectedInterventions = state.selectedInterventions.filter((i) => i.localId !== localId);
   return state;
-}
-
-// ---- Trazabilidad IA vs. confirmado (encargo, sección 24 — preparado para
-// validación futura, sin necesitar base de datos ahora) ----
-export function buildValidationLog(state) {
-  const rows = [];
-  const collect = (bucket, isContext) => {
-    Object.entries(bucket).forEach(([id, v]) => {
-      if (v.aiStatus === null && !v.confirmed) return;
-      rows.push({
-        variable: id,
-        isContext,
-        aiValue: v.aiValue,
-        aiStatus: v.aiStatus,
-        aiConfidence: v.aiConfidence,
-        finalValue: v.confirmed ? v.value : null,
-        matched: v.confirmed && v.aiStatus === 'found' ? v.aiValue === v.value : null,
-        modifiedByPharmacist: v.origin === 'ai_modified'
-      });
-    });
-  };
-  collect(state.variables, false);
-  collect(state.contextVariables, true);
-  return rows;
 }
 
 // ---- Guardado opcional de casos (solo datos estructurados) ----

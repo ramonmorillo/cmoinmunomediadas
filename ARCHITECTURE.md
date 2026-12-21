@@ -68,10 +68,7 @@ la sesión, por privacidad — sección 21). El guardado opcional de "casos"
 guarda únicamente variables estructuradas + resultado, nunca el texto libre
 de la HCE.
 
-Se guarda además, por variable, un registro `{ aiValue, aiConfidence,
-finalValue, matched, modifiedByPharmacist }` pensado para poder exportar
-métricas de validación de la extracción en el futuro (sección 24), sin
-necesitar base de datos ahora.
+El origen de cada variable (`ai_confirmed`, `ai_modified`, `manual`, `unknown`) alimenta el informe de extracción (`buildExtractionReport`). El registro de validación `buildValidationLog` se retiró en diciembre de 2026 (sin consumidores). `[PENDIENTE: revisión del autor]` Un protocolo de validación futuro deberá definir qué se registra.
 
 ## Extracción
 
