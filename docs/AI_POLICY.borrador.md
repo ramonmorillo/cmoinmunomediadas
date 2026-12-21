@@ -40,10 +40,10 @@ lee variables confirmadas.
 - El resultado de cada variable se muestra con uno de cuatro estados,
   siempre con icono y texto (no solo color):
   - ✔ **Verde** — propuesta explícita, atribuible al paciente y sin conflicto.
-  - ⚠ **Ámbar** — propuesta que requiere confirmación (ambigua, derivada,
-    negada, temporal no verificable…).
-  - ✖ **Rojo** — conflicto o contradicción entre menciones o con un dato ya
-    registrado.
+  - ⚠ **Ámbar** — propuesta que requiere revisión (por ejemplo, ambigua,
+    derivada de otros datos o con negación sin valor firme).
+  - ✖ **Rojo** — información contradictoria o incompatible entre menciones
+    del propio texto.
   - ○ **Gris** — sin información, mención no atribuible al paciente, o
     variable que solo puede completarse manualmente.
 - No se muestran porcentajes de confianza: el estado es cualitativo y se
@@ -60,8 +60,8 @@ La aplicación no completa en silencio ningún dato.
 ## Confirmación humana obligatoria
 
 El farmacéutico puede, para cada variable: **confirmar, corregir, rechazar,
-localizar la evidencia en el texto y deshacer**. Las decisiones manuales previas
-no se sobrescriben sin aviso. La confirmación en bloque está limitada a
+localizar la evidencia en el texto y deshacer**. Un dato ya registrado en el
+formulario nunca se sustituye sin confirmación explícita (ventana «Sustituir dato»). La confirmación en bloque está limitada a
 propuestas explícitas (verdes) sin modificar y sin conflicto, exige marcar que
 se ha revisado la evidencia y nunca incorpora propuestas dudosas,
 contradictorias, no atribuibles ni manuales.
@@ -70,13 +70,13 @@ contradictorias, no atribuibles ni manuales.
 
 Cada variable confirmada conserva su **origen**: extracción confirmada sin
 cambios (`ai_confirmed`), corregida por el farmacéutico (`ai_modified`) o
-manual (`manual`). El informe lo refleja. El informe de extracción se genera a partir del origen de cada variable (corregido en diciembre de 2026).
+manual (`manual`). El informe de extracción refleja ese origen (corregido en diciembre de 2026).
 
 ## Privacidad
 
 Ver `PRIVACY.md`. El texto clínico y las evidencias viven solo en memoria
-durante la sesión; no se guardan, no se envían y no se incluyen en URLs ni
-registros.
+durante la sesión; no se guardan en el almacenamiento del navegador ni se
+envían (comprobado por pruebas automáticas de red y almacenamiento).
 
 ## Validación
 
@@ -99,6 +99,12 @@ responsable de la estratificación final y del plan de atención farmacéutica.
 3. **Rutas de código heredadas.** Parte de `data-layer.js` (carga de resultados con `status/confidence`) puede ser código sin uso tras retirar el paso 3 y el módulo remoto. No he auditado esa limpieza.
 4. **Cumplimiento (RGPD/LOPDGDD, producto sanitario).** No he añadido texto legal nuevo; sigue siendo responsabilidad del centro.
 5. **Autoría y versión.** No consta fecha ni versión del documento: `[PENDIENTE: decidir cabecera de versión]`.
+
+## 3b. Correcciones tras contrastar con el código (validación)
+
+- El estado rojo del núcleo significa «información contradictoria o incompatible» entre menciones; el choque con un dato ya registrado **no** es rojo, se gestiona con la ventana «Sustituir dato». Texto corregido.
+- Se retira «no se incluyen en URLs ni registros» porque solo está comprobado por test que no hay peticiones de red ni almacenamiento del texto; no se ha auditado el contenido de URLs ni de consola. Texto acotado a lo comprobado.
+- Se retiran del ámbar los ejemplos «temporal no verificable», no contrastados.
 
 ## 4. Siguientes pasos sugeridos
 
